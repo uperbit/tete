@@ -1,0 +1,715 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Historical events, births, and notable moments for the current date.">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://cdnjs.cloudflare.com; font-src 'self' https://cdnjs.cloudflare.com; img-src 'self' data: https:; connect-src https://en.wikipedia.org https://api.wikimedia.org; base-uri 'self'; form-action 'none'; frame-ancestors 'none'; object-src 'none'">
+  <meta name="theme-color" content="#ffffff" data-theme-color>
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <title>Today in History</title>
+  <link rel="icon" type="image/png" href="./assets/icons/favicon.png">
+  <link rel="apple-touch-icon" href="./assets/icons/pwa-icon-192.png">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="preconnect" href="https://en.wikipedia.org">
+  <link rel="preconnect" href="https://api.wikimedia.org">
+  <link rel="preconnect" href="https://upload.wikimedia.org" crossorigin>
+  <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
+  <script src="./js/theme.js"></script>
+  <link
+    rel="stylesheet"
+    href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"
+    crossorigin="anonymous"
+    referrerpolicy="no-referrer"
+  >
+  <link rel="stylesheet" href="./css/styles.css">
+</head>
+<body>
+  <div class="page-shell">
+    <section class="app-install-banner" id="app-install-banner" aria-label="Install app" hidden>
+      <div class="app-install-banner__icon" aria-hidden="true">
+        <i class="fa-solid fa-mobile-screen-button"></i>
+      </div>
+      <div class="app-install-banner__copy">
+        <strong>Download the app</strong>
+        <span>Install for a faster, cleaner experience.</span>
+      </div>
+      <button class="app-install-banner__button" id="app-install-button" type="button">
+        Download App
+      </button>
+    </section>
+
+    <nav class="site-nav" aria-label="Primary">
+      <div class="site-nav__leading">
+        <div class="site-nav__brand">
+          <img
+            class="site-nav__logo"
+            src="./assets/images/Logo.png"
+            data-theme-logo
+            data-light-src="./assets/images/Logo.png"
+            data-dark-src="./assets/images/Logo-white.png"
+            alt="Today in History"
+          >
+        </div>
+      </div>
+
+      <div class="site-nav__actions">
+        <button
+          class="site-nav__search-cancel"
+          id="site-search-cancel"
+          type="button"
+        >
+          Cancel
+        </button>
+        <form class="site-nav__search" id="site-search" role="search" aria-label="Search history">
+          <label class="sr-only" for="site-search-input">Search history</label>
+          <button
+            class="site-nav__search-scope"
+            id="site-search-scope"
+            type="button"
+            aria-label="Search all dates"
+            aria-pressed="false"
+            title="Search all dates"
+          >
+            <i class="fa-solid fa-earth-americas" aria-hidden="true"></i>
+          </button>
+          <input
+            class="site-nav__search-input"
+            id="site-search-input"
+            type="search"
+            placeholder="Search"
+            autocomplete="off"
+            spellcheck="false"
+          >
+        </form>
+        <a
+          class="site-nav__notifications"
+          id="notifications-link"
+          href="./pages/notifications/"
+          aria-label="Notifications"
+        >
+          <i class="fa-solid fa-bell" aria-hidden="true"></i>
+          <span class="site-nav__label">Notifications</span>
+        </a>
+        <button
+          class="site-nav__theme"
+          id="theme-toggle-button"
+          type="button"
+          aria-label="Switch to dark mode"
+          aria-pressed="false"
+        >
+          <i class="fa-solid fa-sun" aria-hidden="true"></i>
+          <span class="site-nav__label" data-theme-label>Light</span>
+        </button>
+        <a
+          class="site-nav__donation"
+          href="./pages/donation/"
+          aria-label="Donate"
+        >
+          <i class="fa-solid fa-hand-holding-heart" aria-hidden="true"></i>
+          <span class="site-nav__label">Donate</span>
+        </a>
+      </div>
+    </nav>
+
+    <div class="home-layout">
+      <aside class="home-sidebar" aria-label="History controls">
+        <header class="page-header">
+          <h1 class="visually-hidden">Today in History</h1>
+
+          <div class="header-copy">
+            <div class="date-picker-shell">
+              <button
+                class="date-stage"
+                id="date-picker-button"
+                type="button"
+                aria-haspopup="dialog"
+                aria-expanded="false"
+                aria-controls="date-picker-panel"
+              >
+                <span class="date-stage__content">
+                  <span class="date-stage__title" id="page-date">...</span>
+                  <span class="date-stage__meta" id="page-date-meta">On this day</span>
+                </span>
+                <span class="date-stage__action" aria-hidden="true">
+                  <i class="fa-solid fa-calendar-days"></i>
+                </span>
+              </button>
+              <button
+                class="calendar-visibility-toggle"
+                id="calendar-visibility-toggle"
+                type="button"
+                aria-controls="date-swatch-strip date-picker-panel"
+                aria-expanded="true"
+                aria-label="Hide calendar"
+                title="Hide calendar"
+              >
+                <i class="fa-solid fa-eye-slash" aria-hidden="true"></i>
+              </button>
+              <div class="date-swatch-strip" id="date-swatch-strip">
+                <button class="date-swatch-nav" id="date-swatch-prev" type="button" aria-label="Previous day">
+                  <i class="fa-solid fa-chevron-left" aria-hidden="true"></i>
+                </button>
+                <div class="date-swatches" id="date-swatches" aria-label="Choose a day"></div>
+                <button class="date-swatch-nav" id="date-swatch-next" type="button" aria-label="Next day">
+                  <i class="fa-solid fa-chevron-right" aria-hidden="true"></i>
+                </button>
+              </div>
+              <input class="date-stage__input" id="date-input" type="hidden" aria-hidden="true">
+
+              <div
+                class="date-picker"
+                id="date-picker-panel"
+                role="dialog"
+                aria-labelledby="date-picker-month"
+                aria-describedby="date-picker-hint"
+                hidden
+              >
+                <div class="date-picker__head">
+                  <button class="date-picker__nav" id="date-picker-prev" type="button" aria-label="Previous month">
+                    <i class="fa-solid fa-chevron-left" aria-hidden="true"></i>
+                  </button>
+                  <div class="date-picker__heading">
+                    <span class="date-picker__month" id="date-picker-month">Month</span>
+                    <span class="date-picker__hint" id="date-picker-hint">Pick a day</span>
+                  </div>
+                  <button class="date-picker__nav" id="date-picker-next" type="button" aria-label="Next month">
+                    <i class="fa-solid fa-chevron-right" aria-hidden="true"></i>
+                  </button>
+                </div>
+
+                <div class="date-picker__weekdays" aria-hidden="true">
+                  <span>Sun</span>
+                  <span>Mon</span>
+                  <span>Tue</span>
+                  <span>Wed</span>
+                  <span>Thu</span>
+                  <span>Fri</span>
+                  <span>Sat</span>
+                </div>
+
+                <div class="date-picker__grid" id="date-picker-grid"></div>
+
+                <button class="date-picker__today" id="date-picker-today" type="button">
+                  Today
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <button class="today-jump" id="today-button" type="button" aria-label="Jump to today" hidden>
+            <i class="fa-solid fa-rotate-right" aria-hidden="true"></i>
+          </button>
+        </header>
+
+        <nav class="desktop-more-menu" aria-label="More options">
+          <div class="desktop-more-menu__group" role="group" aria-labelledby="desktop-menu-app">
+            <span class="desktop-more-menu__eyebrow" id="desktop-menu-app">App</span>
+            <a class="desktop-more-menu__link" href="./pages/settings/">
+              <i class="fa-solid fa-gear" aria-hidden="true"></i>
+              <span class="desktop-more-menu__copy">
+                <span>Settings</span>
+                <small>Theme and preferences</small>
+              </span>
+            </a>
+            <a class="desktop-more-menu__link" href="./pages/request-feature/">
+              <i class="fa-solid fa-lightbulb" aria-hidden="true"></i>
+              <span class="desktop-more-menu__copy">
+                <span>Request Feature</span>
+                <small>Suggest improvements</small>
+              </span>
+            </a>
+          </div>
+
+          <div class="desktop-more-menu__group" role="group" aria-labelledby="desktop-menu-support">
+            <span class="desktop-more-menu__eyebrow" id="desktop-menu-support">Support</span>
+            <a class="desktop-more-menu__link" href="#">
+              <i class="fa-solid fa-circle-info" aria-hidden="true"></i>
+              <span class="desktop-more-menu__copy">
+                <span>About Us</span>
+                <small>Learn about the project</small>
+              </span>
+            </a>
+            <a class="desktop-more-menu__link" href="#">
+              <i class="fa-solid fa-envelope" aria-hidden="true"></i>
+              <span class="desktop-more-menu__copy">
+                <span>Contact Us</span>
+                <small>Questions and feedback</small>
+              </span>
+            </a>
+            <a class="desktop-more-menu__link" href="#">
+              <i class="fa-solid fa-circle-question" aria-hidden="true"></i>
+              <span class="desktop-more-menu__copy">
+                <span>Help</span>
+                <small>Get quick guidance</small>
+              </span>
+            </a>
+          </div>
+
+          <div class="desktop-more-menu__group" role="group" aria-labelledby="desktop-menu-trust">
+            <span class="desktop-more-menu__eyebrow" id="desktop-menu-trust">Trust</span>
+            <a class="desktop-more-menu__link" href="#">
+              <i class="fa-solid fa-shield-halved" aria-hidden="true"></i>
+              <span class="desktop-more-menu__copy">
+                <span>Privacy Policy</span>
+                <small>How data is handled</small>
+              </span>
+            </a>
+            <a class="desktop-more-menu__link" href="#">
+              <i class="fa-solid fa-file-contract" aria-hidden="true"></i>
+              <span class="desktop-more-menu__copy">
+                <span>Terms of Use</span>
+                <small>Usage guidelines</small>
+              </span>
+            </a>
+            <a class="desktop-more-menu__link" href="#">
+              <i class="fa-solid fa-cookie-bite" aria-hidden="true"></i>
+              <span class="desktop-more-menu__copy">
+                <span>Cookie Policy</span>
+                <small>Browser storage details</small>
+              </span>
+            </a>
+            <a class="desktop-more-menu__link" href="#">
+              <i class="fa-solid fa-universal-access" aria-hidden="true"></i>
+              <span class="desktop-more-menu__copy">
+                <span>Accessibility</span>
+                <small>Inclusive access notes</small>
+              </span>
+            </a>
+          </div>
+        </nav>
+
+      </aside>
+
+      <div class="home-content">
+        <nav class="filters-bar" aria-label="Section filters">
+          <div class="filters-bar__track" id="filters-bar-track">
+            <button class="filter-pill is-active" type="button" data-filter="selected" aria-pressed="true">
+              <i class="fa-solid fa-star" aria-hidden="true"></i>
+              <span>Notable</span>
+              <span class="filter-pill__count" id="filter-count-selected">0</span>
+            </button>
+            <button class="filter-pill" type="button" data-filter="holidays" aria-pressed="false">
+              <i class="fa-solid fa-calendar-check" aria-hidden="true"></i>
+              <span>Holidays</span>
+              <span class="filter-pill__count" id="filter-count-holidays">0</span>
+            </button>
+            <button class="filter-pill" type="button" data-filter="events" aria-pressed="false">
+              <i class="fa-solid fa-landmark" aria-hidden="true"></i>
+              <span>Events</span>
+              <span class="filter-pill__count" id="filter-count-events">0</span>
+            </button>
+            <button class="filter-pill" type="button" data-filter="births" aria-pressed="false">
+              <i class="fa-solid fa-cake-candles" aria-hidden="true"></i>
+              <span>Births</span>
+              <span class="filter-pill__count" id="filter-count-births">0</span>
+            </button>
+            <button class="filter-pill" type="button" data-filter="deaths" aria-pressed="false">
+              <i class="fa-solid fa-ribbon" aria-hidden="true"></i>
+              <span>Deaths</span>
+              <span class="filter-pill__count" id="filter-count-deaths">0</span>
+            </button>
+            <button class="filter-pill" type="button" data-filter="science" aria-pressed="false">
+              <i class="fa-solid fa-book-open" aria-hidden="true"></i>
+              <span>Science History</span>
+              <span class="filter-pill__count" id="filter-count-science">0</span>
+            </button>
+            <button class="filter-pill" type="button" data-filter="space" aria-pressed="false">
+              <i class="fa-solid fa-rocket" aria-hidden="true"></i>
+              <span>Space History</span>
+              <span class="filter-pill__count" id="filter-count-space">0</span>
+            </button>
+            <button class="filter-pill" type="button" data-filter="ocean" aria-pressed="false">
+              <i class="fa-solid fa-water" aria-hidden="true"></i>
+              <span>Ocean History</span>
+              <span class="filter-pill__count" id="filter-count-ocean">0</span>
+            </button>
+            <button class="filter-pill" type="button" data-filter="earth" aria-pressed="false">
+              <i class="fa-solid fa-globe" aria-hidden="true"></i>
+              <span>Earth History</span>
+              <span class="filter-pill__count" id="filter-count-earth">0</span>
+            </button>
+            <button class="filter-pill" type="button" data-filter="math" aria-pressed="false">
+              <i class="fa-solid fa-calculator" aria-hidden="true"></i>
+              <span>Math History</span>
+              <span class="filter-pill__count" id="filter-count-math">0</span>
+            </button>
+            <button class="filter-pill" type="button" data-filter="physics" aria-pressed="false">
+              <i class="fa-solid fa-atom" aria-hidden="true"></i>
+              <span>Physics History</span>
+              <span class="filter-pill__count" id="filter-count-physics">0</span>
+            </button>
+            <button class="filter-pill" type="button" data-filter="chemistry" aria-pressed="false">
+              <i class="fa-solid fa-flask" aria-hidden="true"></i>
+              <span>Chemistry History</span>
+              <span class="filter-pill__count" id="filter-count-chemistry">0</span>
+            </button>
+            <button class="filter-pill" type="button" data-filter="biology" aria-pressed="false">
+              <i class="fa-solid fa-dna" aria-hidden="true"></i>
+              <span>Biology History</span>
+              <span class="filter-pill__count" id="filter-count-biology">0</span>
+            </button>
+            <button class="filter-pill" type="button" data-filter="technology" aria-pressed="false">
+              <i class="fa-solid fa-microchip" aria-hidden="true"></i>
+              <span>Technology History</span>
+              <span class="filter-pill__count" id="filter-count-technology">0</span>
+            </button>
+            <button class="filter-pill" type="button" data-filter="inventions" aria-pressed="false">
+              <i class="fa-solid fa-lightbulb" aria-hidden="true"></i>
+              <span>Invention History</span>
+              <span class="filter-pill__count" id="filter-count-inventions">0</span>
+            </button>
+          </div>
+          <button
+            class="filters-toggle"
+            id="desktop-filters-toggle"
+            type="button"
+            aria-controls="filters-bar-track"
+            aria-expanded="true"
+            aria-label="Hide filters"
+            title="Hide filters"
+          >
+            <i class="fa-solid fa-eye-slash" aria-hidden="true"></i>
+            <span class="sr-only" data-filters-toggle-label>Hide filters</span>
+          </button>
+        </nav>
+
+        <div id="status" class="status" role="status" aria-live="polite">
+          <i class="fa-solid fa-circle-notch fa-spin" aria-hidden="true"></i>
+          <span>Loading</span>
+        </div>
+
+        <main class="sections" id="history-sections" aria-busy="true">
+          <section class="history-section" data-section="selected" aria-labelledby="notable-heading">
+            <div class="section-head section-head--notable">
+              <h2 id="notable-heading">
+                <i class="fa-solid fa-star" aria-hidden="true"></i>
+                Notable
+              </h2>
+              <span class="count" id="notable-count">0</span>
+            </div>
+            <ul class="entries" id="notable-list"></ul>
+          </section>
+
+          <section class="history-section" data-section="holidays" aria-labelledby="holidays-heading">
+            <div class="section-head section-head--holidays">
+              <h2 id="holidays-heading">
+                <i class="fa-solid fa-calendar-check" aria-hidden="true"></i>
+                Holidays
+              </h2>
+              <span class="count" id="holidays-count">0</span>
+            </div>
+            <ul class="entries" id="holidays-list"></ul>
+          </section>
+
+          <section class="history-section" data-section="events" aria-labelledby="events-heading">
+            <div class="section-head section-head--events">
+              <h2 id="events-heading">
+                <i class="fa-solid fa-landmark" aria-hidden="true"></i>
+                Events
+              </h2>
+              <span class="count" id="events-count">0</span>
+            </div>
+            <ul class="entries" id="events-list"></ul>
+          </section>
+
+          <section class="history-section" data-section="births" aria-labelledby="births-heading">
+            <div class="section-head section-head--births">
+              <h2 id="births-heading">
+                <i class="fa-solid fa-cake-candles" aria-hidden="true"></i>
+                Births
+              </h2>
+              <span class="count" id="births-count">0</span>
+            </div>
+            <ul class="entries" id="births-list"></ul>
+          </section>
+
+          <section class="history-section" data-section="deaths" aria-labelledby="deaths-heading">
+            <div class="section-head section-head--deaths">
+              <h2 id="deaths-heading">
+                <i class="fa-solid fa-ribbon" aria-hidden="true"></i>
+                Deaths
+              </h2>
+              <span class="count" id="deaths-count">0</span>
+            </div>
+            <ul class="entries" id="deaths-list"></ul>
+          </section>
+
+          <section class="history-section" data-section="science" aria-labelledby="science-heading">
+            <div class="section-head section-head--science">
+              <h2 id="science-heading">
+                <i class="fa-solid fa-book-open" aria-hidden="true"></i>
+                Science History
+              </h2>
+              <span class="count" id="science-count">0</span>
+            </div>
+            <ul class="entries" id="science-list"></ul>
+          </section>
+
+          <section class="history-section" data-section="space" aria-labelledby="space-heading">
+            <div class="section-head section-head--space">
+              <h2 id="space-heading">
+                <i class="fa-solid fa-rocket" aria-hidden="true"></i>
+                Space History
+              </h2>
+              <span class="count" id="space-count">0</span>
+            </div>
+            <ul class="entries" id="space-list"></ul>
+          </section>
+
+          <section class="history-section" data-section="ocean" aria-labelledby="ocean-heading">
+            <div class="section-head section-head--ocean">
+              <h2 id="ocean-heading">
+                <i class="fa-solid fa-water" aria-hidden="true"></i>
+                Ocean History
+              </h2>
+              <span class="count" id="ocean-count">0</span>
+            </div>
+            <ul class="entries" id="ocean-list"></ul>
+          </section>
+
+          <section class="history-section" data-section="earth" aria-labelledby="earth-heading">
+            <div class="section-head section-head--earth">
+              <h2 id="earth-heading">
+                <i class="fa-solid fa-globe" aria-hidden="true"></i>
+                Earth History
+              </h2>
+              <span class="count" id="earth-count">0</span>
+            </div>
+            <ul class="entries" id="earth-list"></ul>
+          </section>
+
+          <section class="history-section" data-section="math" aria-labelledby="math-heading">
+            <div class="section-head section-head--math">
+              <h2 id="math-heading">
+                <i class="fa-solid fa-calculator" aria-hidden="true"></i>
+                Math History
+              </h2>
+              <span class="count" id="math-count">0</span>
+            </div>
+            <ul class="entries" id="math-list"></ul>
+          </section>
+
+          <section class="history-section" data-section="physics" aria-labelledby="physics-heading">
+            <div class="section-head section-head--physics">
+              <h2 id="physics-heading">
+                <i class="fa-solid fa-atom" aria-hidden="true"></i>
+                Physics History
+              </h2>
+              <span class="count" id="physics-count">0</span>
+            </div>
+            <ul class="entries" id="physics-list"></ul>
+          </section>
+
+          <section class="history-section" data-section="chemistry" aria-labelledby="chemistry-heading">
+            <div class="section-head section-head--chemistry">
+              <h2 id="chemistry-heading">
+                <i class="fa-solid fa-flask" aria-hidden="true"></i>
+                Chemistry History
+              </h2>
+              <span class="count" id="chemistry-count">0</span>
+            </div>
+            <ul class="entries" id="chemistry-list"></ul>
+          </section>
+
+          <section class="history-section" data-section="biology" aria-labelledby="biology-heading">
+            <div class="section-head section-head--biology">
+              <h2 id="biology-heading">
+                <i class="fa-solid fa-dna" aria-hidden="true"></i>
+                Biology History
+              </h2>
+              <span class="count" id="biology-count">0</span>
+            </div>
+            <ul class="entries" id="biology-list"></ul>
+          </section>
+
+          <section class="history-section" data-section="technology" aria-labelledby="technology-heading">
+            <div class="section-head section-head--technology">
+              <h2 id="technology-heading">
+                <i class="fa-solid fa-microchip" aria-hidden="true"></i>
+                Technology History
+              </h2>
+              <span class="count" id="technology-count">0</span>
+            </div>
+            <ul class="entries" id="technology-list"></ul>
+          </section>
+
+          <section class="history-section" data-section="inventions" aria-labelledby="inventions-heading">
+            <div class="section-head section-head--inventions">
+              <h2 id="inventions-heading">
+                <i class="fa-solid fa-lightbulb" aria-hidden="true"></i>
+                Invention History
+              </h2>
+              <span class="count" id="inventions-count">0</span>
+            </div>
+            <ul class="entries" id="inventions-list"></ul>
+          </section>
+        </main>
+      </div>
+    </div>
+  </div>
+
+  <nav class="bottom-nav" aria-label="Bottom navigation">
+    <button class="bottom-nav__item" type="button" data-bottom-menu-toggle aria-label="Open more options">
+      <i class="fa-solid fa-ellipsis" aria-hidden="true"></i>
+      <span>More</span>
+    </button>
+    <button class="bottom-nav__item bottom-nav__item--home" id="bottom-home-button" type="button">
+      <i class="fa-solid fa-house" aria-hidden="true"></i>
+      <span>Home</span>
+    </button>
+    <button class="bottom-nav__item bottom-nav__item--donate" id="bottom-donate-button" type="button">
+      <i class="fa-solid fa-hand-holding-heart" aria-hidden="true"></i>
+      <span>Donate</span>
+    </button>
+  </nav>
+
+  <div class="bottom-menu-backdrop" id="bottom-menu-backdrop" hidden></div>
+  <section class="bottom-menu" id="bottom-menu" aria-label="More options" hidden>
+    <div class="bottom-menu__handle" aria-hidden="true"></div>
+    <a class="bottom-menu__link" href="./pages/settings/">
+      <i class="fa-solid fa-gear" aria-hidden="true"></i>
+      <span>Settings</span>
+    </a>
+    <a class="bottom-menu__link" href="./pages/request-feature/">
+      <i class="fa-solid fa-lightbulb" aria-hidden="true"></i>
+      <span>Request Feature</span>
+    </a>
+    <a class="bottom-menu__link" href="#">
+      <i class="fa-solid fa-circle-info" aria-hidden="true"></i>
+      <span>About Us</span>
+    </a>
+    <a class="bottom-menu__link" href="#">
+      <i class="fa-solid fa-envelope" aria-hidden="true"></i>
+      <span>Contact Us</span>
+    </a>
+    <a class="bottom-menu__link" href="#">
+      <i class="fa-solid fa-shield-halved" aria-hidden="true"></i>
+      <span>Privacy Policy</span>
+    </a>
+    <a class="bottom-menu__link" href="#">
+      <i class="fa-solid fa-file-contract" aria-hidden="true"></i>
+      <span>Terms of Use</span>
+    </a>
+    <a class="bottom-menu__link" href="#">
+      <i class="fa-solid fa-cookie-bite" aria-hidden="true"></i>
+      <span>Cookie Policy</span>
+    </a>
+    <a class="bottom-menu__link" href="#">
+      <i class="fa-solid fa-universal-access" aria-hidden="true"></i>
+      <span>Accessibility</span>
+    </a>
+    <a class="bottom-menu__link" href="#">
+      <i class="fa-solid fa-circle-question" aria-hidden="true"></i>
+      <span>Help</span>
+    </a>
+  </section>
+
+  <section class="article-shell" id="article-shell" hidden>
+    <header class="article-topbar">
+      <div class="article-topbar__inner">
+        <button class="article-back" id="article-back" type="button" aria-label="Back to history">
+          <i class="fa-solid fa-arrow-left" aria-hidden="true"></i>
+          <span>Back</span>
+        </button>
+
+        <div class="article-topbar__meta">
+          <span class="article-topbar__title" id="article-kicker">Loading...</span>
+          <span class="article-topbar__date" id="article-date">April 15</span>
+        </div>
+
+        <a class="article-source" id="article-source" href="#" target="_blank" rel="noopener noreferrer">
+          <i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i>
+          <span>Source</span>
+        </a>
+      </div>
+
+      <div class="article-reader-bar" aria-label="Article reading tools">
+        <div class="article-reader-bar__inner">
+          <button class="article-reader-launch" id="article-read-button" type="button" aria-label="Read article">
+            <i class="fa-solid fa-volume-high" aria-hidden="true"></i>
+            <span class="sr-only">Read article</span>
+          </button>
+          <div class="article-reader-panel" id="article-reader-panel" hidden>
+            <button class="article-tool article-tool--icon" id="article-reader-toggle" type="button" aria-label="Pause reading" disabled>
+              <i class="fa-solid fa-pause" aria-hidden="true"></i>
+            </button>
+            <div class="article-reader-status" id="article-reader-status" role="progressbar" aria-label="Reading progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+              <span class="article-reader-status__track" aria-hidden="true">
+                <span class="article-reader-status__fill" id="article-reader-status-fill"></span>
+              </span>
+              <span class="article-reader-status__label" id="article-reader-status-label">Ready</span>
+            </div>
+            <button class="article-tool article-tool--icon" id="article-reader-stop" type="button" aria-label="Stop reading" disabled>
+              <i class="fa-solid fa-stop" aria-hidden="true"></i>
+            </button>
+            <button class="article-tool article-tool--icon" id="article-reader-reset" type="button" aria-label="Restart reading" disabled>
+              <i class="fa-solid fa-rotate-right" aria-hidden="true"></i>
+            </button>
+          </div>
+          <button class="article-tool article-tool--icon" id="article-share-button" type="button" aria-label="Share article">
+            <i class="fa-solid fa-share-nodes" aria-hidden="true"></i>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <div class="article-scroll" id="article-scroll">
+      <div class="article-view">
+        <section class="article-hero">
+          <div class="article-hero__meta">
+            <span class="article-chip" id="article-year">-</span>
+            <span class="article-chip article-chip--soft" id="article-tag">History</span>
+          </div>
+          <h2 class="article-title" id="article-title">Loading...</h2>
+          <p class="article-description" id="article-description"></p>
+          <p class="article-lead" id="article-lead"></p>
+        </section>
+
+        <article class="article-body" id="article-body" aria-live="polite"></article>
+      </div>
+    </div>
+  </section>
+
+  <div class="app-toast-stack" id="app-toast-stack" aria-live="polite" aria-atomic="true"></div>
+
+  <div class="custom-dialog-backdrop" id="custom-dialog-backdrop" hidden></div>
+  <section
+    class="custom-dialog"
+    id="custom-dialog"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="custom-dialog-title"
+    aria-describedby="custom-dialog-message"
+    hidden
+  >
+    <div class="custom-dialog__panel">
+      <div class="custom-dialog__icon" id="custom-dialog-icon" aria-hidden="true">
+        <i class="fa-solid fa-circle-info"></i>
+      </div>
+      <div class="custom-dialog__copy">
+        <h2 class="custom-dialog__title" id="custom-dialog-title">Notice</h2>
+        <p class="custom-dialog__message" id="custom-dialog-message"></p>
+      </div>
+      <label class="custom-dialog__field" id="custom-dialog-field" hidden>
+        <span class="custom-dialog__field-label" id="custom-dialog-field-label">Article link</span>
+        <input class="custom-dialog__input" id="custom-dialog-input" type="text" readonly>
+      </label>
+      <div class="custom-dialog__actions">
+        <button
+          class="custom-dialog__button custom-dialog__button--ghost"
+          id="custom-dialog-secondary"
+          type="button"
+          hidden
+        ></button>
+        <button class="custom-dialog__button" id="custom-dialog-primary" type="button">OK</button>
+      </div>
+    </div>
+  </section>
+
+  <script type="module" src="./js/script.js"></script>
+</body>
+</html>
